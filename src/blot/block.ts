@@ -34,14 +34,17 @@ class BlockBlot extends ParentBlot implements Formattable {
 
   constructor(scroll: Root, domNode: Node) {
     super(scroll, domNode);
+    // blot 初始化时需要有一个 domNode；
     this.attributes = new AttributorStore(this.domNode);
   }
 
   public format(name: string, value: any): void {
+    // name: 'color' -> Attributor={'attrName': 'color', 'keyName': 'color'}
     const format = this.scroll.query(name, Scope.BLOCK);
     if (format == null) {
       return;
     } else if (format instanceof Attributor) {
+      // dom 上增加样式。0.创建节点。1.对节点应用样式，2.插入dom 在0时完成中。
       this.attributes.attribute(format, value);
     } else if (name === this.statics.blotName && !value) {
       this.replaceWith(BlockBlot.blotName);
@@ -68,6 +71,7 @@ class BlockBlot extends ParentBlot implements Formattable {
     name: string,
     value: any,
   ): void {
+    // 详细代码在 registry 中，好像是废了很大篇幅校验 attribute name 是否是 BLOCK 中的合法属性。
     if (this.scroll.query(name, Scope.BLOCK) != null) {
       this.format(name, value);
     } else {

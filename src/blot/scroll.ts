@@ -27,12 +27,17 @@ class ScrollBlot extends ParentBlot implements Root {
   public observer: MutationObserver;
 
   constructor(registry: Registry, node: HTMLDivElement) {
+    // note: [2] [parchment] ScrollBlot constructor
+    // parchment 更新（build）完， quill 也需要 build 。但是不知道为啥。
+    // debugger;
     // @ts-expect-error
     super(null, node);
     this.registry = registry;
     this.scroll = this;
     this.build();
     this.observer = new MutationObserver((mutations: MutationRecord[]) => {
+      // debugger;
+      // console.log('observer callback mutations:', mutations);
       this.update(mutations);
     });
     this.observer.observe(this.domNode, OBSERVER_CONFIG);
@@ -94,6 +99,7 @@ class ScrollBlot extends ParentBlot implements Root {
     name: string,
     value: any,
   ): void {
+    // 还是处理 scroll Mutation update。但是大多数时候 mutation 都是空
     this.update();
     super.formatAt(index, length, name, value);
   }
@@ -184,10 +190,14 @@ class ScrollBlot extends ParentBlot implements Root {
     mutations?: MutationRecord[],
     context: { [key: string]: any } = {},
   ): void {
+    // note: [5] [parchment] [scroll] [update]
     mutations = mutations || this.observer.takeRecords();
     const mutationsMap = new WeakMap();
+    // console.log('scrollBlot mutations', mutations);
     mutations
       .map((mutation: MutationRecord) => {
+        // debugger;
+        // console.log('mutations', mutations);
         const blot = this.find(mutation.target, true);
         if (blot == null) {
           return null;
@@ -207,6 +217,7 @@ class ScrollBlot extends ParentBlot implements Root {
       });
     context.mutationsMap = mutationsMap;
     if (mutationsMap.has(this.domNode)) {
+      console.log('scroll node update');
       super.update(mutationsMap.get(this.domNode), context);
     }
     this.optimize(mutations, context);

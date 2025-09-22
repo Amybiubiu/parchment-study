@@ -47,7 +47,10 @@ class ShadowBlot implements Blot {
   get statics(): any {
     return this.constructor;
   }
+  // constructor 中 public 关键字 https://www.typescriptlang.org/docs/handbook/2/classes.html#parameter-properties
   constructor(public scroll: Root, public domNode: Node) {
+    // 会被子类通过 super 调用。然后子类的 domNode 会被加入 weakMap 中。this 指向 Blot 类实例。
+    // 看vscode提示d
     Registry.blots.set(domNode, this);
     this.prev = null;
     this.next = null;
@@ -66,6 +69,8 @@ class ShadowBlot implements Blot {
     if (this.parent != null) {
       this.parent.removeChild(this);
     }
+    debugger;
+    console.log('detached blot:', this);
     Registry.blots.delete(this.domNode);
   }
 

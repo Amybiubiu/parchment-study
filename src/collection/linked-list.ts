@@ -62,6 +62,7 @@ class LinkedList<T extends LinkedNode> {
     this.remove(node);
     node.next = refNode;
     if (refNode != null) {
+      // 在 refNode 之前插入 node
       node.prev = refNode.prev;
       if (refNode.prev != null) {
         refNode.prev.next = node;
@@ -71,6 +72,7 @@ class LinkedList<T extends LinkedNode> {
         this.head = node;
       }
     } else if (this.tail != null) {
+      // 双向节点尾部插入
       this.tail.next = node;
       node.prev = this.tail;
       this.tail = node;
@@ -113,6 +115,7 @@ class LinkedList<T extends LinkedNode> {
     this.length -= 1;
   }
 
+  // 返回目标节点或者head
   public iterator(curNode: T | null = this.head): () => T | null {
     // TODO use yield when we can
     return (): T | null => {
@@ -124,6 +127,8 @@ class LinkedList<T extends LinkedNode> {
     };
   }
 
+  // index 也是字符索引，blot 的区间 [index, index+length)
+  // 输入 find(index) 返回index 在 child blot 的字符 offset
   public find(index: number, inclusive = false): [T | null, number] {
     const next = this.iterator();
     let cur = next();

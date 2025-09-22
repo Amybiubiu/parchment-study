@@ -61,6 +61,7 @@ class ParentBlot extends ShadowBlot implements Parent {
     this.domNode.insertBefore(this.uiNode, this.domNode.firstChild);
   }
 
+  // build 看上去只是将构建了 parent-children 间的结构
   public build(): void {
     this.children = new LinkedList<Blot>();
     // Need to be reversed for if DOM nodes already in order
@@ -98,7 +99,9 @@ class ParentBlot extends ShadowBlot implements Parent {
     criteria: (blot: Blot) => boolean,
     index: number,
   ): [Blot | null, number];
+  // 改index下的blot节点是否是criteria
   public descendant(criteria: any, index = 0): [Blot | null, number] {
+    // 返回 index 的位置对应着 child 的 offset 下标的字符
     const [child, offset] = this.children.find(index);
     if (
       (criteria.blotName == null && criteria(child)) ||
@@ -186,6 +189,20 @@ class ParentBlot extends ShadowBlot implements Parent {
     });
   }
 
+  /* linked- list forEachAt 的逻辑没太看懂，claude 解释如下：
+    整体逻辑:
+    
+    通过forEachAt迭代索引范围内所有子节点
+    对每个子节点,调用其formatAt方法
+    传入偏移offset和子节点长度childLength,即子节点的全部范围
+    以及要应用的格式name和值value
+    这样做的好处是:
+
+    遍历范围内所有子节点,不漏掉任何一个
+    精确到每个子节点的偏移offset和长度childLength
+    使每个子节点格式化自己的文本范围
+    避免直接操作子节点内部文本
+   */
   public formatAt(
     index: number,
     length: number,
@@ -200,6 +217,7 @@ class ParentBlot extends ShadowBlot implements Parent {
   public insertAt(index: number, value: string, def?: any): void {
     const [child, offset] = this.children.find(index);
     if (child) {
+      // 子节点。例如 blockBlot 的 insertAt 方法
       child.insertAt(offset, value, def);
     } else {
       const blot =
@@ -216,6 +234,7 @@ class ParentBlot extends ShadowBlot implements Parent {
     }
     let refDomNode: Node | null = null;
     this.children.insertBefore(childBlot, refBlot || null);
+    // shadowBlot 中有 parent 属性，在插入blot 时设值。
     childBlot.parent = this;
     if (refBlot != null) {
       refDomNode = refBlot.domNode;
@@ -283,6 +302,16 @@ class ParentBlot extends ShadowBlot implements Parent {
     return super.replaceWith(replacement);
   }
 
+  /**
+   * 代码没看懂 claude 解释如下
+   * 原始 Blot 实例:
+   * 它的子节点 children 会移除索引 index 后的所有子节点
+   * 长度 length 会缩短,变成 index
+   * after 实例:
+   * 它是原始 Blot 的一个克隆
+   * 包含原始 Blot 在索引 index 后的所有子节点
+   * length 长度为原始 Blot 的 length - index
+   */
   public split(index: number, force = false): Blot | null {
     if (!force) {
       if (index === 0) {
@@ -327,6 +356,7 @@ class ParentBlot extends ShadowBlot implements Parent {
     mutations: MutationRecord[],
     _context: { [key: string]: any },
   ): void {
+    // debugger;
     const addedNodes: Node[] = [];
     const removedNodes: Node[] = [];
     mutations.forEach((mutation) => {
@@ -346,6 +376,7 @@ class ParentBlot extends ShadowBlot implements Parent {
         document.body.compareDocumentPosition(node) &
           Node.DOCUMENT_POSITION_CONTAINED_BY
       ) {
+        // node 还存在返回。
         return;
       }
       const blot = this.scroll.find(node);
@@ -356,6 +387,7 @@ class ParentBlot extends ShadowBlot implements Parent {
         blot.domNode.parentNode == null ||
         blot.domNode.parentNode === this.domNode
       ) {
+        // console.log('blot:', blot, 'node:', node);
         blot.detach();
       }
     });

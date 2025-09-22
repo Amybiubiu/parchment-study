@@ -43,6 +43,8 @@ export default class Registry implements RegistryInterface {
   private tags: { [key: string]: BlotConstructor } = {};
   private types: { [key: string]: Attributor | BlotConstructor } = {};
 
+  // scroll.create 最终所指
+  // 很重要！！
   public create(scroll: Root, input: Node | string | Scope, value?: any): Blot {
     const match = this.query(input);
     if (match == null) {
@@ -57,6 +59,7 @@ export default class Registry implements RegistryInterface {
 
     const blot = new blotClass(scroll, node as Node, value);
     Registry.blots.set(blot.domNode, blot);
+    // debugger;
     return blot;
   }
 
@@ -101,6 +104,10 @@ export default class Registry implements RegistryInterface {
     return null;
   }
 
+  /**
+   * register 定义了一个 blot attributor attrName 到 keyName 的映射
+   * register 可以注册一个 blotClass 或 attributor。query 同理。
+   * */
   public register(...definitions: any[]): any {
     if (definitions.length > 1) {
       return definitions.map((d) => {
@@ -118,6 +125,7 @@ export default class Registry implements RegistryInterface {
     }
     this.types[definition.blotName || definition.attrName] = definition;
     if (typeof definition.keyName === 'string') {
+      // keyName -> attributor。在 quill 中调用
       this.attributes[definition.keyName] = definition;
     } else {
       if (definition.className != null) {
